@@ -1,0 +1,1651 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Pipe Industries — Intelligence Beyond Limits</title>
+
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+
+  <!-- Google Fonts: Orbitron (display) + Syne (body) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Syne:wght@300;400;600;700&display=swap" rel="stylesheet"/>
+
+  <style>
+    /* ===================================================
+       CSS VARIABLES & RESET
+    =================================================== */
+    :root {
+      --bg:          #060810;
+      --bg2:         #0b0e1a;
+      --bg3:         #0f1324;
+      --purple:      #7c3aed;
+      --purple-light:#a855f7;
+      --neon-blue:   #00d4ff;
+      --neon-purple: #bf5fff;
+      --accent:      #e040fb;
+      --text:        #e8eaf6;
+      --text-muted:  #7b7f9e;
+      --border:      rgba(124,58,237,0.25);
+      --glow-purple: 0 0 30px rgba(124,58,237,0.5);
+      --glow-blue:   0 0 30px rgba(0,212,255,0.4);
+      --radius:      12px;
+      --transition:  0.35s cubic-bezier(0.4,0,0.2,1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Syne', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+      line-height: 1.7;
+    }
+
+    /* ===================================================
+       SCROLLBAR
+    =================================================== */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--purple); border-radius: 3px; }
+
+    /* ===================================================
+       NOISE TEXTURE OVERLAY
+    =================================================== */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 9999;
+      opacity: 0.35;
+    }
+
+    /* ===================================================
+       GRID BACKGROUND
+    =================================================== */
+    .grid-bg {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(124,58,237,0.07) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(124,58,237,0.07) 1px, transparent 1px);
+      background-size: 60px 60px;
+      pointer-events: none;
+    }
+
+    /* ===================================================
+       REUSABLE
+    =================================================== */
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    .section-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--neon-blue);
+      background: rgba(0,212,255,0.08);
+      border: 1px solid rgba(0,212,255,0.2);
+      padding: 6px 14px;
+      border-radius: 50px;
+      margin-bottom: 20px;
+    }
+
+    .section-tag::before {
+      content: '';
+      width: 6px; height: 6px;
+      background: var(--neon-blue);
+      border-radius: 50%;
+      box-shadow: 0 0 8px var(--neon-blue);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50%       { opacity: 0.5; transform: scale(0.7); }
+    }
+
+    h2.section-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(1.8rem, 4vw, 2.8rem);
+      font-weight: 900;
+      line-height: 1.2;
+      margin-bottom: 16px;
+    }
+
+    h2.section-title span {
+      background: linear-gradient(135deg, var(--neon-blue), var(--purple-light), var(--accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .section-sub {
+      font-size: 1.05rem;
+      color: var(--text-muted);
+      max-width: 560px;
+      margin-bottom: 56px;
+    }
+
+    /* ===================================================
+       BUTTONS
+    =================================================== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 32px;
+      border-radius: 50px;
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 0.95rem;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      border: none;
+      text-decoration: none;
+      transition: var(--transition);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: rgba(255,255,255,0.08);
+      opacity: 0;
+      transition: var(--transition);
+    }
+
+    .btn:hover::after { opacity: 1; }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--purple), var(--accent));
+      color: #fff;
+      box-shadow: 0 0 25px rgba(124,58,237,0.5), 0 4px 20px rgba(0,0,0,0.4);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 45px rgba(124,58,237,0.7), 0 8px 30px rgba(0,0,0,0.5);
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--neon-blue);
+      border: 1px solid rgba(0,212,255,0.4);
+    }
+
+    .btn-outline:hover {
+      background: rgba(0,212,255,0.07);
+      border-color: var(--neon-blue);
+      box-shadow: var(--glow-blue);
+      transform: translateY(-2px);
+    }
+
+    .btn-whatsapp {
+      background: linear-gradient(135deg, #25d366, #128c7e);
+      color: #fff;
+      font-size: 1.05rem;
+      padding: 16px 40px;
+      box-shadow: 0 0 30px rgba(37,211,102,0.4), 0 4px 20px rgba(0,0,0,0.4);
+    }
+
+    .btn-whatsapp:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 0 55px rgba(37,211,102,0.6), 0 10px 35px rgba(0,0,0,0.5);
+    }
+
+    /* ===================================================
+       HEADER / NAV
+    =================================================== */
+    header {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      padding: 0 24px;
+      transition: var(--transition);
+    }
+
+    header.scrolled {
+      background: rgba(6,8,16,0.92);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    nav {
+      max-width: 1200px;
+      margin: 0 auto;
+      height: 72px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* LOGO */
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+    }
+
+    .logo-icon {
+      width: 38px; height: 38px;
+      background: linear-gradient(135deg, var(--purple), var(--accent));
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      box-shadow: 0 0 20px rgba(124,58,237,0.5);
+    }
+
+    .logo-text {
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 900;
+      font-size: 1rem;
+      letter-spacing: 0.05em;
+      color: #fff;
+    }
+
+    .logo-text span {
+      color: var(--neon-blue);
+    }
+
+    /* NAV LINKS */
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 36px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: var(--text-muted);
+      font-weight: 600;
+      font-size: 0.9rem;
+      letter-spacing: 0.04em;
+      position: relative;
+      transition: color var(--transition);
+    }
+
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      bottom: -4px; left: 0;
+      width: 0; height: 1px;
+      background: var(--neon-blue);
+      transition: width var(--transition);
+      box-shadow: 0 0 8px var(--neon-blue);
+    }
+
+    .nav-links a:hover { color: var(--text); }
+    .nav-links a:hover::after { width: 100%; }
+
+    /* HAMBURGER */
+    .hamburger {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      cursor: pointer;
+      padding: 4px;
+      background: none;
+      border: none;
+    }
+
+    .hamburger span {
+      display: block;
+      width: 24px; height: 2px;
+      background: var(--text);
+      border-radius: 2px;
+      transition: var(--transition);
+    }
+
+    .hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+    .hamburger.open span:nth-child(2) { opacity: 0; }
+    .hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+    /* MOBILE MENU */
+    .mobile-menu {
+      display: none;
+      position: fixed;
+      top: 72px; left: 0; right: 0;
+      background: rgba(6,8,16,0.97);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+      padding: 24px;
+      flex-direction: column;
+      gap: 20px;
+      z-index: 99;
+    }
+
+    .mobile-menu.open { display: flex; }
+
+    .mobile-menu a {
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 600;
+      font-size: 1.1rem;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+      transition: color var(--transition);
+    }
+
+    .mobile-menu a:hover { color: var(--neon-blue); }
+
+    /* ===================================================
+       HERO
+    =================================================== */
+    #inicio {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+      padding-top: 72px;
+    }
+
+    /* ORBS */
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      pointer-events: none;
+    }
+
+    .orb-1 {
+      width: 600px; height: 600px;
+      background: radial-gradient(circle, rgba(124,58,237,0.25), transparent 70%);
+      top: -200px; left: -200px;
+      animation: float1 8s ease-in-out infinite;
+    }
+
+    .orb-2 {
+      width: 500px; height: 500px;
+      background: radial-gradient(circle, rgba(0,212,255,0.15), transparent 70%);
+      bottom: -150px; right: -100px;
+      animation: float2 10s ease-in-out infinite;
+    }
+
+    .orb-3 {
+      width: 300px; height: 300px;
+      background: radial-gradient(circle, rgba(224,64,251,0.2), transparent 70%);
+      top: 40%; left: 60%;
+      animation: float3 12s ease-in-out infinite;
+    }
+
+    @keyframes float1 {
+      0%, 100% { transform: translate(0,0); }
+      50%       { transform: translate(40px, 30px); }
+    }
+    @keyframes float2 {
+      0%, 100% { transform: translate(0,0); }
+      50%       { transform: translate(-30px, -20px); }
+    }
+    @keyframes float3 {
+      0%, 100% { transform: translate(0,0) scale(1); }
+      50%       { transform: translate(20px, 30px) scale(1.1); }
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      max-width: 800px;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(124,58,237,0.12);
+      border: 1px solid rgba(124,58,237,0.3);
+      color: var(--purple-light);
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      padding: 8px 18px;
+      border-radius: 50px;
+      margin-bottom: 28px;
+      animation: fadeUp 0.8s ease both;
+    }
+
+    h1.hero-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(2.4rem, 6vw, 5rem);
+      font-weight: 900;
+      line-height: 1.1;
+      margin-bottom: 24px;
+      animation: fadeUp 0.8s 0.1s ease both;
+    }
+
+    .hero-title .gradient-text {
+      display: block;
+      background: linear-gradient(135deg, var(--neon-blue) 0%, var(--purple-light) 50%, var(--accent) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero-desc {
+      font-size: clamp(1rem, 2vw, 1.2rem);
+      color: var(--text-muted);
+      max-width: 580px;
+      margin-bottom: 40px;
+      animation: fadeUp 0.8s 0.2s ease both;
+    }
+
+    .hero-ctas {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      animation: fadeUp 0.8s 0.3s ease both;
+    }
+
+    /* HERO STATS */
+    .hero-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 32px;
+      margin-top: 64px;
+      padding-top: 40px;
+      border-top: 1px solid var(--border);
+      animation: fadeUp 0.8s 0.4s ease both;
+    }
+
+    .stat-item {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .stat-num {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 2rem;
+      font-weight: 900;
+      background: linear-gradient(135deg, var(--neon-blue), var(--purple-light));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1;
+    }
+
+    .stat-label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      margin-top: 4px;
+    }
+
+    /* HERO VISUAL */
+    .hero-visual {
+      position: absolute;
+      right: -60px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 520px;
+      pointer-events: none;
+      z-index: 1;
+      animation: fadeUp 1s 0.3s ease both;
+    }
+
+    .hero-visual svg {
+      width: 100%;
+      opacity: 0.85;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ===================================================
+       SOBRE
+    =================================================== */
+    #sobre {
+      padding: 120px 0;
+      position: relative;
+    }
+
+    .sobre-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: center;
+    }
+
+    .sobre-visual {
+      position: relative;
+    }
+
+    .sobre-card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 40px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .sobre-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--purple), var(--neon-blue), transparent);
+    }
+
+    .sobre-icon-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+
+    .si-item {
+      aspect-ratio: 1;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-align: center;
+      transition: var(--transition);
+      cursor: default;
+    }
+
+    .si-item:hover {
+      border-color: var(--purple);
+      background: rgba(124,58,237,0.08);
+      color: var(--text);
+      transform: translateY(-3px);
+    }
+
+    .si-item i {
+      font-size: 1.4rem;
+      color: var(--purple-light);
+    }
+
+    .si-item:hover i { color: var(--neon-blue); }
+
+    .sobre-tag-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .sobre-tag {
+      background: rgba(0,212,255,0.07);
+      border: 1px solid rgba(0,212,255,0.2);
+      color: var(--neon-blue);
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 5px 14px;
+      border-radius: 50px;
+    }
+
+    .sobre-text p {
+      color: var(--text-muted);
+      margin-bottom: 20px;
+      font-size: 1.03rem;
+    }
+
+    .sobre-text p strong { color: var(--text); }
+
+    /* ===================================================
+       SERVIÇOS
+    =================================================== */
+    #servicos {
+      padding: 120px 0;
+      background: var(--bg2);
+      position: relative;
+      overflow: hidden;
+    }
+
+    #servicos .grid-bg { opacity: 0.6; }
+
+    .services-header {
+      text-align: center;
+      margin-bottom: 64px;
+    }
+
+    .services-header .section-sub {
+      margin: 0 auto 0;
+    }
+
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 24px;
+    }
+
+    .service-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 36px 32px;
+      position: relative;
+      overflow: hidden;
+      transition: var(--transition);
+      cursor: default;
+    }
+
+    .service-card::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(124,58,237,0.05), transparent);
+      opacity: 0;
+      transition: var(--transition);
+      border-radius: 20px;
+    }
+
+    .service-card:hover {
+      border-color: var(--purple);
+      transform: translateY(-6px);
+      box-shadow: var(--glow-purple), 0 20px 60px rgba(0,0,0,0.4);
+    }
+
+    .service-card:hover::after { opacity: 1; }
+
+    .service-card:nth-child(2):hover { border-color: var(--neon-blue); box-shadow: var(--glow-blue), 0 20px 60px rgba(0,0,0,0.4); }
+    .service-card:nth-child(3):hover { border-color: var(--accent); box-shadow: 0 0 30px rgba(224,64,251,0.4), 0 20px 60px rgba(0,0,0,0.4); }
+
+    .service-icon {
+      width: 56px; height: 56px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+      margin-bottom: 24px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .service-icon.purple { background: rgba(124,58,237,0.15); color: var(--purple-light); border: 1px solid rgba(124,58,237,0.3); }
+    .service-icon.blue   { background: rgba(0,212,255,0.1); color: var(--neon-blue); border: 1px solid rgba(0,212,255,0.25); }
+    .service-icon.pink   { background: rgba(224,64,251,0.1); color: var(--accent); border: 1px solid rgba(224,64,251,0.25); }
+    .service-icon.green  { background: rgba(52,211,153,0.1); color: #34d399; border: 1px solid rgba(52,211,153,0.25); }
+
+    .service-card h3 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .service-card p {
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      line-height: 1.7;
+      position: relative;
+      z-index: 1;
+    }
+
+    .service-arrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 20px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--purple-light);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      position: relative;
+      z-index: 1;
+      transition: gap var(--transition);
+    }
+
+    .service-card:hover .service-arrow { gap: 10px; }
+
+    /* ===================================================
+       DIFERENCIAIS
+    =================================================== */
+    #diferenciais {
+      padding: 120px 0;
+      position: relative;
+    }
+
+    .diff-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap: 80px;
+      align-items: center;
+    }
+
+    .diff-left h2 { margin-bottom: 20px; }
+
+    .diff-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin-top: 40px;
+    }
+
+    .diff-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px 24px;
+      transition: var(--transition);
+    }
+
+    .diff-item:hover {
+      border-color: var(--purple);
+      background: rgba(124,58,237,0.05);
+      transform: translateX(6px);
+    }
+
+    .diff-icon {
+      width: 40px; height: 40px;
+      min-width: 40px;
+      background: rgba(124,58,237,0.15);
+      border: 1px solid rgba(124,58,237,0.3);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--purple-light);
+      font-size: 1rem;
+    }
+
+    .diff-item:hover .diff-icon {
+      background: rgba(0,212,255,0.1);
+      border-color: rgba(0,212,255,0.3);
+      color: var(--neon-blue);
+    }
+
+    .diff-info h4 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .diff-info p {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    /* BIG NUMBERS */
+    .diff-right {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    .diff-stat {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 32px 24px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      transition: var(--transition);
+    }
+
+    .diff-stat::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+    }
+
+    .diff-stat:nth-child(1)::before { background: linear-gradient(90deg, var(--purple), var(--neon-blue)); }
+    .diff-stat:nth-child(2)::before { background: linear-gradient(90deg, var(--neon-blue), var(--accent)); }
+    .diff-stat:nth-child(3)::before { background: linear-gradient(90deg, var(--accent), var(--purple)); }
+    .diff-stat:nth-child(4)::before { background: linear-gradient(90deg, var(--purple-light), var(--neon-blue)); }
+
+    .diff-stat:hover {
+      transform: translateY(-4px);
+      border-color: var(--purple);
+      box-shadow: var(--glow-purple);
+    }
+
+    .diff-stat-num {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 2.6rem;
+      font-weight: 900;
+      background: linear-gradient(135deg, var(--neon-blue), var(--purple-light));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1;
+    }
+
+    .diff-stat-label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-top: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    /* ===================================================
+       CONTATO
+    =================================================== */
+    #contato {
+      padding: 120px 0;
+      background: var(--bg2);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .contato-wrapper {
+      max-width: 780px;
+      margin: 0 auto;
+      text-align: center;
+    }
+
+    .contato-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      padding: 64px 56px;
+      position: relative;
+      overflow: hidden;
+      margin-top: 40px;
+    }
+
+    .contato-box::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--purple), var(--neon-blue), var(--accent), transparent);
+    }
+
+    .contato-orb {
+      position: absolute;
+      width: 400px; height: 400px;
+      background: radial-gradient(circle, rgba(124,58,237,0.12), transparent 70%);
+      border-radius: 50%;
+      filter: blur(60px);
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+    }
+
+    .contato-box h3 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(1.4rem, 3vw, 2rem);
+      font-weight: 900;
+      margin-bottom: 12px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .contato-box p {
+      color: var(--text-muted);
+      margin-bottom: 36px;
+      position: relative;
+      z-index: 1;
+      font-size: 1.03rem;
+    }
+
+    .contato-ctas {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      justify-content: center;
+      position: relative;
+      z-index: 1;
+    }
+
+    .contato-infos {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 32px;
+      margin-top: 40px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .contato-info-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .contato-info-item i {
+      color: var(--purple-light);
+      font-size: 1rem;
+    }
+
+    /* ===================================================
+       FOOTER
+    =================================================== */
+    footer {
+      background: var(--bg);
+      border-top: 1px solid var(--border);
+      padding: 56px 24px 32px;
+    }
+
+    .footer-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .footer-top {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr 1fr 1fr;
+      gap: 48px;
+      padding-bottom: 48px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .footer-brand p {
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      margin-top: 16px;
+      max-width: 260px;
+      line-height: 1.7;
+    }
+
+    .footer-socials {
+      display: flex;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .social-btn {
+      width: 36px; height: 36px;
+      border-radius: 10px;
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      text-decoration: none;
+      transition: var(--transition);
+    }
+
+    .social-btn:hover {
+      background: rgba(124,58,237,0.15);
+      border-color: var(--purple);
+      color: var(--purple-light);
+    }
+
+    .footer-col h4 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--text);
+      margin-bottom: 20px;
+    }
+
+    .footer-col ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .footer-col a {
+      text-decoration: none;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      transition: color var(--transition);
+    }
+
+    .footer-col a:hover { color: var(--neon-blue); }
+
+    .footer-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-top: 28px;
+    }
+
+    .footer-bottom p {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .footer-bottom span {
+      color: var(--purple-light);
+    }
+
+    /* ===================================================
+       SCROLL ANIMATIONS
+    =================================================== */
+    .reveal {
+      opacity: 0;
+      transform: translateY(32px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .reveal-delay-1 { transition-delay: 0.1s; }
+    .reveal-delay-2 { transition-delay: 0.2s; }
+    .reveal-delay-3 { transition-delay: 0.3s; }
+    .reveal-delay-4 { transition-delay: 0.4s; }
+
+    /* ===================================================
+       RESPONSIVE
+    =================================================== */
+    @media (max-width: 1024px) {
+      .hero-visual { display: none; }
+      .sobre-grid, .diff-grid { grid-template-columns: 1fr; gap: 48px; }
+      .footer-top { grid-template-columns: 1fr 1fr; gap: 32px; }
+    }
+
+    @media (max-width: 768px) {
+      .nav-links { display: none; }
+      .hamburger { display: flex; }
+      .hero-stats { gap: 20px; }
+      .contato-box { padding: 40px 28px; }
+      .footer-top { grid-template-columns: 1fr; gap: 28px; }
+      .footer-bottom { flex-direction: column; text-align: center; }
+      .diff-right { grid-template-columns: 1fr 1fr; }
+    }
+
+    @media (max-width: 480px) {
+      h2.section-title { font-size: 1.6rem; }
+      .hero-ctas { flex-direction: column; }
+      .hero-ctas .btn { width: 100%; justify-content: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================================================
+       HEADER
+  ================================================= -->
+  <header id="header">
+    <nav>
+      <a href="#inicio" class="logo">
+        <div class="logo-icon">
+          <i class="fa-solid fa-atom" style="color:#fff;"></i>
+        </div>
+        <span class="logo-text">Pipe <span>Industries</span></span>
+      </a>
+
+      <ul class="nav-links">
+        <li><a href="#inicio">Início</a></li>
+        <li><a href="#sobre">Sobre</a></li>
+        <li><a href="#servicos">Serviços</a></li>
+        <li><a href="#contato">Contato</a></li>
+      </ul>
+
+      <button class="hamburger" id="hamburger" aria-label="Menu">
+        <span></span><span></span><span></span>
+      </button>
+    </nav>
+  </header>
+
+  <!-- MOBILE MENU -->
+  <div class="mobile-menu" id="mobileMenu">
+    <a href="#inicio"    onclick="closeMobile()">Início</a>
+    <a href="#sobre"     onclick="closeMobile()">Sobre</a>
+    <a href="#servicos"  onclick="closeMobile()">Serviços</a>
+    <a href="#contato"   onclick="closeMobile()">Contato</a>
+  </div>
+
+  <!-- ================================================
+       HERO
+  ================================================= -->
+  <section id="inicio">
+    <div class="grid-bg"></div>
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+
+    <div class="container">
+      <div class="hero-content">
+        <div class="hero-badge">
+          <i class="fa-solid fa-microchip"></i>
+          Inovação & Inteligência Artificial
+        </div>
+
+        <h1 class="hero-title">
+          O futuro começa
+          <span class="gradient-text">aqui.</span>
+        </h1>
+
+        <p class="hero-desc">
+          Transformamos desafios tecnológicos em soluções inteligentes.
+          Automação, IA e sistemas sob medida para empresas que querem
+          liderar o amanhã.
+        </p>
+
+        <div class="hero-ctas">
+          <a href="https://wa.me/5511950628912" target="_blank" class="btn btn-whatsapp">
+            <i class="fa-brands fa-whatsapp"></i>
+            Fale Conosco no WhatsApp
+          </a>
+          <a href="#servicos" class="btn btn-outline">
+            Ver Serviços
+            <i class="fa-solid fa-arrow-right"></i>
+          </a>
+        </div>
+
+        <div class="hero-stats">
+          <div class="stat-item">
+            <span class="stat-num" id="counter1">0</span>
+            <span class="stat-label">Projetos entregues</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-num" id="counter2">0</span>
+            <span class="stat-label">Clientes ativos</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-num" id="counter3">0</span>
+            <span class="stat-label">Anos de mercado</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-num">99%</span>
+            <span class="stat-label">Satisfação</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- HERO VISUAL (circuit art) -->
+    <div class="hero-visual">
+      <svg viewBox="0 0 480 480" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="hg" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#7c3aed" stop-opacity="0.25"/>
+            <stop offset="100%" stop-color="#060810" stop-opacity="0"/>
+          </radialGradient>
+          <linearGradient id="lg1" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#00d4ff"/>
+            <stop offset="100%" stop-color="#bf5fff"/>
+          </linearGradient>
+          <filter id="glow">
+            <feGaussianBlur stdDeviation="3" result="blur"/>
+            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+        </defs>
+
+        <circle cx="240" cy="240" r="220" fill="url(#hg)"/>
+        <circle cx="240" cy="240" r="160" fill="none" stroke="rgba(124,58,237,0.15)" stroke-width="1"/>
+        <circle cx="240" cy="240" r="200" fill="none" stroke="rgba(0,212,255,0.08)" stroke-width="1" stroke-dasharray="4 8"/>
+
+        <!-- Circuit lines -->
+        <g filter="url(#glow)" stroke="url(#lg1)" stroke-width="1.2" fill="none" opacity="0.7">
+          <line x1="240" y1="80" x2="240" y2="180"/>
+          <line x1="240" y1="300" x2="240" y2="400"/>
+          <line x1="80" y1="240" x2="180" y2="240"/>
+          <line x1="300" y1="240" x2="400" y2="240"/>
+          <line x1="130" y1="130" x2="190" y2="190"/>
+          <line x1="290" y1="290" x2="350" y2="350"/>
+          <line x1="350" y1="130" x2="290" y2="190"/>
+          <line x1="190" y1="290" x2="130" y2="350"/>
+        </g>
+
+        <!-- Nodes -->
+        <g filter="url(#glow)">
+          <circle cx="240" cy="240" r="32" fill="rgba(124,58,237,0.2)" stroke="#7c3aed" stroke-width="2"/>
+          <circle cx="240" cy="240" r="18" fill="rgba(124,58,237,0.4)" stroke="#bf5fff" stroke-width="1.5"/>
+          <circle cx="240" cy="240" r="7" fill="#00d4ff"/>
+
+          <circle cx="240" cy="80" r="8" fill="rgba(0,212,255,0.15)" stroke="#00d4ff" stroke-width="1.5"/>
+          <circle cx="240" cy="80" r="3" fill="#00d4ff"/>
+          <circle cx="240" cy="400" r="8" fill="rgba(0,212,255,0.15)" stroke="#00d4ff" stroke-width="1.5"/>
+          <circle cx="240" cy="400" r="3" fill="#00d4ff"/>
+          <circle cx="80" cy="240" r="8" fill="rgba(0,212,255,0.15)" stroke="#00d4ff" stroke-width="1.5"/>
+          <circle cx="80" cy="240" r="3" fill="#00d4ff"/>
+          <circle cx="400" cy="240" r="8" fill="rgba(0,212,255,0.15)" stroke="#00d4ff" stroke-width="1.5"/>
+          <circle cx="400" cy="240" r="3" fill="#00d4ff"/>
+
+          <circle cx="130" cy="130" r="6" fill="rgba(191,95,255,0.2)" stroke="#bf5fff" stroke-width="1.5"/>
+          <circle cx="130" cy="130" r="2.5" fill="#bf5fff"/>
+          <circle cx="350" cy="350" r="6" fill="rgba(191,95,255,0.2)" stroke="#bf5fff" stroke-width="1.5"/>
+          <circle cx="350" cy="350" r="2.5" fill="#bf5fff"/>
+          <circle cx="350" cy="130" r="6" fill="rgba(191,95,255,0.2)" stroke="#bf5fff" stroke-width="1.5"/>
+          <circle cx="350" cy="130" r="2.5" fill="#bf5fff"/>
+          <circle cx="130" cy="350" r="6" fill="rgba(191,95,255,0.2)" stroke="#bf5fff" stroke-width="1.5"/>
+          <circle cx="130" cy="350" r="2.5" fill="#bf5fff"/>
+        </g>
+
+        <!-- Rotating ring -->
+        <circle cx="240" cy="240" r="110" fill="none" stroke="rgba(124,58,237,0.3)" stroke-width="1" stroke-dasharray="20 10">
+          <animateTransform attributeName="transform" type="rotate" from="0 240 240" to="360 240 240" dur="20s" repeatCount="indefinite"/>
+        </circle>
+        <circle cx="240" cy="240" r="130" fill="none" stroke="rgba(0,212,255,0.2)" stroke-width="1" stroke-dasharray="8 16">
+          <animateTransform attributeName="transform" type="rotate" from="360 240 240" to="0 240 240" dur="30s" repeatCount="indefinite"/>
+        </circle>
+      </svg>
+    </div>
+  </section>
+
+  <!-- ================================================
+       SOBRE
+  ================================================= -->
+  <section id="sobre">
+    <div class="container">
+      <div class="sobre-grid">
+
+        <!-- VISUAL -->
+        <div class="sobre-visual reveal">
+          <div class="sobre-card">
+            <div class="sobre-icon-grid">
+              <div class="si-item"><i class="fa-solid fa-brain"></i>Machine Learning</div>
+              <div class="si-item"><i class="fa-solid fa-robot"></i>Automação</div>
+              <div class="si-item"><i class="fa-solid fa-cloud"></i>Cloud</div>
+              <div class="si-item"><i class="fa-solid fa-shield-halved"></i>Segurança</div>
+              <div class="si-item"><i class="fa-solid fa-chart-line"></i>Analytics</div>
+              <div class="si-item"><i class="fa-solid fa-code"></i>DevOps</div>
+            </div>
+            <div class="sobre-tag-list">
+              <span class="sobre-tag">Python</span>
+              <span class="sobre-tag">Node.js</span>
+              <span class="sobre-tag">TensorFlow</span>
+              <span class="sobre-tag">AWS</span>
+              <span class="sobre-tag">Docker</span>
+              <span class="sobre-tag">Kubernetes</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- TEXT -->
+        <div class="sobre-text">
+          <div class="section-tag">Quem Somos</div>
+          <h2 class="section-title reveal">
+            Tecnologia que<br>
+            <span>transforma negócios</span>
+          </h2>
+          <div class="reveal reveal-delay-1">
+            <p>
+              A <strong>Pipe Industries</strong> é uma empresa brasileira de tecnologia e inovação fundada com uma missão clara: tornar a inteligência artificial e a automação acessíveis e impactantes para empresas de todos os tamanhos.
+            </p>
+            <p>
+              Nosso time é formado por engenheiros, cientistas de dados e estrategistas apaixonados por resolver problemas complexos com soluções elegantes. Acreditamos que a tecnologia deve <strong>amplificar o potencial humano</strong>, não substituí-lo.
+            </p>
+            <p>
+              Com mais de 8 anos de mercado, já ajudamos centenas de empresas a escalar, automatizar e inovar — e estamos apenas começando.
+            </p>
+          </div>
+          <div class="reveal reveal-delay-2" style="margin-top:32px;">
+            <a href="#contato" class="btn btn-primary">
+              Conheça nossa equipe
+              <i class="fa-solid fa-arrow-right"></i>
+            </a>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ================================================
+       SERVIÇOS
+  ================================================= -->
+  <section id="servicos">
+    <div class="grid-bg"></div>
+    <div class="container" style="position:relative; z-index:1;">
+      <div class="services-header">
+        <div class="section-tag">O que fazemos</div>
+        <h2 class="section-title reveal">Nossos <span>Serviços</span></h2>
+        <p class="section-sub reveal reveal-delay-1">
+          Soluções completas de tecnologia para empresas que querem crescer
+          de forma inteligente e sustentável.
+        </p>
+      </div>
+
+      <div class="services-grid">
+
+        <!-- Card 1 -->
+        <div class="service-card reveal">
+          <div class="service-icon purple">
+            <i class="fa-solid fa-brain"></i>
+          </div>
+          <h3>Automação com IA</h3>
+          <p>
+            Eliminamos processos manuais e repetitivos com agentes inteligentes e modelos de machine learning treinados para o seu negócio.
+          </p>
+          <div class="service-arrow">
+          </div>
+        </div>
+
+        <!-- Card 2 -->
+        <div class="service-card reveal reveal-delay-1">
+          <div class="service-icon blue">
+            <i class="fa-solid fa-laptop-code"></i>
+          </div>
+          <h3>Desenvolvimento de Sistemas</h3>
+          <p>
+            Criamos plataformas robustas, APIs escaláveis e aplicações web/mobile de alto desempenho, com arquitetura moderna e segura.
+          </p>
+          <div class="service-arrow" style="color:var(--neon-blue);">
+          </div>
+        </div>
+
+        <!-- Card 3 -->
+        <div class="service-card reveal reveal-delay-2">
+          <div class="service-icon pink">
+            <i class="fa-solid fa-magnifying-glass-chart"></i>
+          </div>
+          <h3>Consultoria Tecnológica</h3>
+          <p>
+            Diagnosticamos o estado atual da sua empresa e desenhamos um roadmap tecnológico claro, alinhado com seus objetivos de crescimento.
+          </p>
+          <div class="service-arrow" style="color:var(--accent);">
+          </div>
+        </div>
+
+        <!-- Card 4 -->
+        <div class="service-card reveal reveal-delay-3">
+          <div class="service-icon green">
+            <i class="fa-solid fa-cloud-arrow-up"></i>
+          </div>
+          <h3>Infraestrutura em Cloud</h3>
+          <p>
+            Migramos, estruturamos e gerenciamos ambientes em cloud (AWS, GCP, Azure) com foco em segurança, performance e redução de custos.
+          </p>
+          <div class="service-arrow" style="color:#34d399;">
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ================================================
+       DIFERENCIAIS
+  ================================================= -->
+  <section id="diferenciais">
+    <div class="container">
+      <div class="diff-grid">
+
+        <div class="diff-left">
+          <div class="section-tag">Por que nos escolher</div>
+          <h2 class="section-title reveal">Nossos <span>Diferenciais</span></h2>
+          <p class="section-sub reveal reveal-delay-1">
+            Mais do que tecnologia — entregamos resultados mensuráveis.
+          </p>
+
+          <div class="diff-list">
+            <div class="diff-item reveal reveal-delay-1">
+              <div class="diff-icon"><i class="fa-solid fa-bolt"></i></div>
+              <div class="diff-info">
+                <h4>Velocidade de Entrega</h4>
+                <p>Metodologia ágil com sprints curtos e MVPs em semanas, não meses.</p>
+              </div>
+            </div>
+            <div class="diff-item reveal reveal-delay-2">
+              <div class="diff-icon"><i class="fa-solid fa-lightbulb"></i></div>
+              <div class="diff-info">
+                <h4>Inovação Constante</h4>
+                <p>Sempre atualizados com as tecnologias mais recentes do mercado global.</p>
+              </div>
+            </div>
+            <div class="diff-item reveal reveal-delay-3">
+              <div class="diff-icon"><i class="fa-solid fa-gears"></i></div>
+              <div class="diff-info">
+                <h4>Alta Eficiência Operacional</h4>
+                <p>Processos otimizados e código limpo que garante escalabilidade a longo prazo.</p>
+              </div>
+            </div>
+            <div class="diff-item reveal reveal-delay-4">
+              <div class="diff-icon"><i class="fa-solid fa-handshake"></i></div>
+              <div class="diff-info">
+                <h4>Suporte Dedicado</h4>
+                <p>Time técnico disponível e gerente de conta exclusivo para cada projeto.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="diff-right">
+          <div class="diff-stat reveal">
+            <div class="diff-stat-num">350+</div>
+            <div class="diff-stat-label">Projetos Entregues</div>
+          </div>
+          <div class="diff-stat reveal reveal-delay-1">
+            <div class="diff-stat-num">180+</div>
+            <div class="diff-stat-label">Clientes Ativos</div>
+          </div>
+          <div class="diff-stat reveal reveal-delay-2">
+            <div class="diff-stat-num">8+</div>
+            <div class="diff-stat-label">Anos no Mercado</div>
+          </div>
+          <div class="diff-stat reveal reveal-delay-3">
+            <div class="diff-stat-num">99%</div>
+            <div class="diff-stat-label">Satisfação</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ================================================
+       CONTATO
+  ================================================= -->
+  <section id="contato">
+    <div class="grid-bg"></div>
+    <div class="container" style="position:relative;z-index:1;">
+      <div class="contato-wrapper">
+        <div class="section-tag" style="margin:0 auto 16px;">Fale Conosco</div>
+        <h2 class="section-title reveal" style="text-align:center;">
+          Pronto para <span>transformar</span><br>sua empresa?
+        </h2>
+
+        <div class="contato-box reveal reveal-delay-1">
+          <div class="contato-orb"></div>
+          <h3>Entre em contato agora</h3>
+          <p>Nossa equipe está pronta para entender seus desafios e propor a solução ideal. Resposta garantida em até 2 horas.</p>
+
+          <div class="contato-ctas">
+            <a href="https://wa.me/5511950628912" target="_blank" class="btn btn-whatsapp">
+              <i class="fa-brands fa-whatsapp"></i>
+              WhatsApp: (11) 11950628912
+            </a>
+            </a>
+          </div>
+
+          <div class="contato-infos">
+            <div class="contato-info-item">
+              <i class="fa-solid fa-location-dot"></i>
+              São Paulo, SP — Brasil
+            </div>
+            <div class="contato-info-item">
+              <i class="fa-solid fa-clock"></i>
+              Seg–Sex, 09h–18h
+            </div>
+            <div class="contato-info-item">
+              <i class="fa-solid fa-globe"></i>
+              Pipeindustries.com.br
+            </div>
+            <div class="contato-info-item">
+              <i class="fa-solid fa-globe"></i>
+              neymar@gmail.com
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================================================
+       FOOTER
+  ================================================= -->
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-top">
+
+        <!-- Brand -->
+        <div class="footer-brand">
+          <a href="#inicio" class="logo" style="margin-bottom:0;">
+            <div class="logo-icon">
+              <i class="fa-solid fa-atom" style="color:#fff;"></i>
+            </div>
+            <span class="logo-text">Pipe <span>Industries</span></span>
+          </a>
+          <p>
+            Transformamos tecnologia em vantagem competitiva. Inovação, automação e inteligência para o crescimento do seu negócio.
+          </p>
+          <div class="footer-socials">
+            <a href="#" class="social-btn"><i class="fa-brands fa-linkedin-in"></i></a>
+            <a href="#" class="social-btn"><i class="fa-brands fa-instagram"></i></a>
+            <a href="#" class="social-btn"><i class="fa-brands fa-github"></i></a>
+            <a href="#" class="social-btn"><i class="fa-brands fa-youtube"></i></a>
+          </div>
+        </div>
+
+        <!-- Links -->
+        <div class="footer-col">
+          <h4>Empresa</h4>
+          <ul>
+            <li><a href="#sobre">Sobre Nós</a></li>
+            <li><a href="#">Equipe</a></li>
+            <li><a href="#">Carreiras</a></li>
+            <li><a href="#">Blog</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Serviços</h4>
+          <ul>
+            <li><a href="#">Automação com IA</a></li>
+            <li><a href="#">Desenvolvimento de Sistemas</a></li>
+            <li><a href="#">Consultoria Tecnológica</a></li>
+            <li><a href="#">Cloud & DevOps</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Contato</h4>
+          <ul>
+            <li><a href="https://wa.me/5511950628912">(11) 950628912</a></li>
+            <li><a href="mailto:contato@Pipeindustries.com.br">contato@Pipeindustries.com.br</a></li>
+            <li><a href="#">São Paulo, SP — Brasil</a></li>
+            <li><a href="#">Pipeindustries.com.br</a></li>
+          </ul>
+        </div>
+
+      </div>
+
+      <div class="footer-bottom">
+        <p>© 2025 <span>Pipe Industries</span>. Todos os direitos reservados.</p>
+        <p>Feito com <span>♥</span> no Brasil</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ================================================
+       JAVASCRIPT
+  ================================================= -->
+  <script>
+    // ── Header scroll ──────────────────────────────
+    const header = document.getElementById('header');
+    window.addEventListener('scroll', () => {
+      header.classList.toggle('scrolled', window.scrollY > 20);
+    });
+
+    // ── Mobile menu ────────────────────────────────
+    const hamburger = document.getElementById('hamburger');
+    const mobileMenu = document.getElementById('mobileMenu');
+
+    hamburger.addEventListener('click', () => {
+      hamburger.classList.toggle('open');
+      mobileMenu.classList.toggle('open');
+    });
+
+    function closeMobile() {
+      hamburger.classList.remove('open');
+      mobileMenu.classList.remove('open');
+    }
+
+    // ── Scroll reveal ──────────────────────────────
+    const reveals = document.querySelectorAll('.reveal');
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.classList.add('visible');
+          revealObserver.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.12 });
+
+    reveals.forEach(el => revealObserver.observe(el));
+
+    // ── Animated counters ──────────────────────────
+    function animateCounter(el, target, suffix = '', duration = 1800) {
+      let start = 0;
+      const step = target / (duration / 16);
+      const timer = setInterval(() => {
+        start += step;
+        if (start >= target) {
+          el.textContent = target + suffix;
+          clearInterval(timer);
+        } else {
+          el.textContent = Math.floor(start) + suffix;
+        }
+      }, 16);
+    }
+
+    let countersStarted = false;
+    const statsSection = document.querySelector('.hero-stats');
+    const statsObserver = new IntersectionObserver((entries) => {
+      if (entries[0].isIntersecting && !countersStarted) {
+        countersStarted = true;
+        animateCounter(document.getElementById('counter1'), 350, '+');
+        animateCounter(document.getElementById('counter2'), 180, '+');
+        animateCounter(document.getElementById('counter3'), 8,   '+');
+      }
+    }, { threshold: 0.5 });
+
+    if (statsSection) statsObserver.observe(statsSection);
+
+    // ── Smooth scroll for nav links ────────────────
+    document.querySelectorAll('a[href^="#"]').forEach(a => {
+      a.addEventListener('click', e => {
+        const target = document.querySelector(a.getAttribute('href'));
+        if (target) {
+          e.preventDefault();
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+    });
+  </script>
+
+</body>
+</html>
